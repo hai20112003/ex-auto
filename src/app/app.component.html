@@ -1,0 +1,13 @@
+<div class="form">
+  <label for="monthYearInput">Chọn tháng và năm:</label>
+  <input
+    type="month"
+    id="monthYearInput"
+    [(ngModel)]="monthYear"
+    (change)="onMonthChange($event)"
+  />
+
+  <input type="file" (change)="onFileChange($event)" />
+
+  <button (click)="exportExcel()">Save Updated File</button>
+</div>

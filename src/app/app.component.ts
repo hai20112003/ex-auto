@@ -1,0 +1,738 @@
+import { Component } from '@angular/core';
+import { saveAs } from 'file-saver';
+import { RouterOutlet } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import * as ExcelJS from 'exceljs';
+import * as XLSX from 'xlsx';
+
+import { buffer } from 'rxjs';
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.scss',
+  standalone: true,
+  imports: [FormsModule],
+})
+export class AppComponent {
+  workbook: XLSX.WorkBook | null = null;
+  monthYear: string = '';
+  workbook2: any;
+
+  onFileChange(event: any) {
+    const file = event.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = (e: any) => {
+      const data = new Uint8Array(e.target.result);
+      this.workbook = XLSX.read(data, { type: 'array' });
+      this.updateWorkbook();
+    };
+
+    reader.readAsArrayBuffer(file);
+  }
+
+  onMonthChange(event: any) {
+    this.monthYear = event.target.value;
+    if (this.workbook) {
+      this.updateWorkbook();
+    }
+  }
+  mapFuncHC(x: any | undefined) {
+    if (x === 'HC') {
+      return {
+        time1: this.randomTime('7:20', '07:30'),
+        time2: this.randomTime('17:00', '17:10'),
+      };
+    } else if (x === 'HC1') {
+      return {
+        time1: this.randomTime('7:20', '07:30'),
+        time2: this.randomTime('16:00', '16:04'),
+      };
+    } else if (x == undefined) {
+      return undefined;
+    } else {
+      return x;
+    }
+  }
+  randomTime(start: any, end: any) {
+    const startHour = parseInt(start.split(':')[0], 10);
+    const startMinute = parseInt(start.split(':')[1], 10);
+    const endHour = parseInt(end.split(':')[0], 10);
+    const endMinute = parseInt(end.split(':')[1], 10);
+    const startDate = new Date();
+    startDate.setHours(startHour, startMinute, 0, 0);
+    const endDate = new Date();
+    endDate.setHours(endHour, endMinute, 0, 0);
+    const randomDate = new Date(
+      startDate.getTime() +
+        Math.random() * (endDate.getTime() - startDate.getTime())
+    );
+    const hours = String(randomDate.getHours()).padStart(2, '0');
+    const minutes = String(randomDate.getMinutes()).padStart(2, '0');
+    return `${hours}:${minutes}`;
+  }
+  mapFuncCatDan(x: any | undefined) {
+    if (x === 'k1' || x === 'K1') {
+      return {
+        time1: this.randomTime('04:50', '05:03'),
+        time2: this.randomTime('14:00', '14:10'),
+      };
+    } else if (x === 'k11' || x === 'K11') {
+      return {
+        time1: this.randomTime('06:58', '07:00'),
+        time2: this.randomTime('14:00', '14:10'),
+      };
+    } else if (x === 'k2' || x === 'K2') {
+      return {
+        time1: this.randomTime('13:50', '14:00'),
+        time2: this.randomTime('23:00', '23:10'),
+      };
+    } else if (x === 'k21' || x === 'K21') {
+      return {
+        time1: this.randomTime('13:50', '14:00'),
+        time2: this.randomTime('21:00', '21:03'),
+      };
+    } else if (x == undefined) {
+      return undefined;
+    } else {
+      return x;
+    }
+  }
+  mapFunc(x: any | undefined) {
+    if (x === 'k1' || x === 'K1') {
+      return {
+        time1: this.randomTime('05:50', '06:03'),
+        time2: this.randomTime('13:50', '14:00'),
+      };
+    } else if (x === 'k2' || x === 'K2') {
+      return {
+        time1: this.randomTime('13:50', '14:00'),
+        time2: this.randomTime('22:00', '22:03'),
+      };
+    } else if (x === 'k3' || x === 'K3') {
+      return {
+        time1: this.randomTime('21:50', '22:03'),
+        time2: this.randomTime('06:00', '06:10'),
+      };
+    } else if (x == undefined) {
+      return undefined;
+    } else {
+      return x;
+    }
+  }
+  findTeam(teamName: any, dataArray: any[][]): any[] {
+    const data = [];
+
+    for (let i = 0; i < dataArray.length; i++) {
+      if (dataArray[i][1] === teamName) {
+        for (let y = i + 1; y < dataArray.length; y++) {
+          if (typeof dataArray[y][0] === 'number') {
+            data.push(dataArray[y]);
+          } else {
+            data.push(dataArray[y]);
+            return data;
+          }
+        }
+      }
+    }
+
+    return data; // đảm bảo luôn trả về 1 mảng, kể cả khi không có gì khớp
+  }
+
+  updateWorkbook() {
+    const newWorkbook = new ExcelJS.Workbook();
+    const newWorksheet = newWorkbook.addWorksheet('Sheet1');
+    if (!this.workbook || !this.monthYear) {
+      return;
+    }
+    let merges = [];
+
+    let worksheet = this.workbook.Sheets[this.workbook.SheetNames[1]];
+    let sheetData = XLSX.utils.sheet_to_json<any[]>(worksheet, { header: 1 });
+
+    let [year, month] = this.monthYear.split('-');
+    let startDay = `01/${month}/${year}`;
+    let endDay = new Date(parseInt(year), parseInt(month), 0).getDate();
+    let newTitle = `BẢNG CHẤM CÔNG TỪ NGÀY ${startDay} ĐẾN NGÀY ${endDay}/${month}/${year}`;
+
+    // Xây dựng lại dữ liệu bảng
+    let dataNew: any[][] = [
+      ['NHÀ MÁY NHỰA 1'],
+      ['115 Nguyễn Thiện Thuật, Minh Khai, TP Hưng Yên'],
+      ['BẢNG THỐNG KÊ CHẤM CÔNG'],
+      [newTitle],
+      ['STT', 'Tên nhân viên'],
+      ['', ''],
+    ];
+
+    // Xử lý thêm ngày và các cột như code gốc (bạn có thể copy đoạn xử lý dataNew từ code gốc vào đây)
+
+    // Ví dụ thêm các ngày trong tháng (mình chỉ viết ví dụ để bạn dễ tiếp tục):
+    for (let i = 1; i <= endDay; i++) {
+      const date = new Date(parseInt(year), parseInt(month) - 1, i);
+      const dayOfWeekIndex = date.getDay();
+      const colIndex = dataNew[4].length;
+      dataNew[4].push(i.toString());
+      dataNew[4].push('');
+      const weekdays = ['CN', 'T.2', 'T.3', 'T.4', 'T.5', 'T.6', 'T.7'];
+      dataNew[5].push(weekdays[dayOfWeekIndex]);
+      dataNew[5].push('');
+      merges.push({
+        s: { r: 4, c: colIndex },
+        e: { r: 4, c: colIndex + 1 },
+      });
+      merges.push({
+        s: { r: 5, c: colIndex },
+        e: { r: 5, c: colIndex + 1 },
+      });
+      // Cần tạo merges nếu muốn (bạn có thể add tương tự)
+    }
+    dataNew[4].push(
+      'Ngày công',
+      '',
+      '',
+      '',
+      'Giờ công',
+      '',
+      '',
+      '',
+      'Vào Trễ',
+      '',
+      'Ra sớm',
+      '',
+      'Tăng ca (giờ)',
+      '',
+      '',
+      'Vắng KP',
+      'Ngày nghỉ',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      ''
+    );
+    dataNew[5].push(
+      'NT',
+      'CT',
+      'NT(Ca3)',
+      'CT(Ca3)',
+      'NT',
+      'CT',
+      'NT(Ca3)',
+      'CT(Ca3)',
+      'Lần',
+      'Phút',
+      'Lần',
+      'Phút',
+      'TC1',
+      'TC2',
+      'TC3',
+      '',
+      'OM',
+      'TS',
+      'R',
+      'Ro',
+      'P',
+      'F',
+      'CO',
+      'CD',
+      'H',
+      'CT',
+      'Le'
+    );
+    const lengthCount = dataNew[5].length - 1;
+
+    // TODO: Thêm phần xử lý merges, thêm dữ liệu nhân viên, tùy chỉnh logic mapFunc,...
+    merges.push(
+      { s: { r: 0, c: 0 }, e: { r: 0, c: lengthCount } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: lengthCount } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: lengthCount } },
+      { s: { r: 3, c: 0 }, e: { r: 3, c: lengthCount } },
+      { s: { r: 4, c: 0 }, e: { r: 5, c: 0 } },
+      { s: { r: 4, c: 1 }, e: { r: 5, c: 1 } },
+      {
+        s: { r: 4, c: dataNew[4].indexOf('Ngày công') },
+        e: { r: 4, c: dataNew[4].indexOf('Ngày công') + 3 },
+      },
+      {
+        s: { r: 4, c: dataNew[4].indexOf('Giờ công') },
+        e: { r: 4, c: dataNew[4].indexOf('Giờ công') + 3 },
+      },
+      {
+        s: { r: 4, c: dataNew[4].indexOf('Vào Trễ') },
+        e: { r: 4, c: dataNew[4].indexOf('Vào Trễ') + 1 },
+      },
+      {
+        s: { r: 4, c: dataNew[4].indexOf('Ra sớm') },
+        e: { r: 4, c: dataNew[4].indexOf('Ra sớm') + 1 },
+      },
+      {
+        s: { r: 4, c: dataNew[4].indexOf('Tăng ca (giờ)') },
+        e: { r: 4, c: dataNew[4].indexOf('Tăng ca (giờ)') + 2 },
+      },
+      {
+        s: { r: 4, c: dataNew[4].indexOf('Ngày nghỉ') },
+        e: { r: 4, c: dataNew[4].indexOf('Ngày nghỉ') + 10 },
+      },
+      {
+        s: { r: 4, c: dataNew[4].indexOf('Vắng KP') },
+        e: { r: 5, c: dataNew[4].indexOf('Vắng KP') },
+      }
+    );
+
+    const dataTo = [
+      'Trục mực',
+      'Tổ KTSX',
+      'Tổ Cấp dưỡng',
+      'Tổ Thổi 1',
+      'Tổ Thổi 2',
+      'Tổ Thổi 3',
+      'Tổ cắt dán 1',
+      'Tổ cắt dán 2',
+      'Tổ kiểm 1',
+      'Tổ kiểm 2',
+      'Tổ vận chuyển',
+      'Tổ vệ sinh',
+      'Tổ văn phòng + KCS',
+    ];
+
+    dataTo.forEach((teamName) => {
+      let check = false;
+
+      const teamData = this.findTeam(teamName, sheetData);
+
+      const startRow = dataNew.length;
+      dataNew.push([teamName]);
+      merges.push({
+        s: { r: dataNew.length - 1, c: 0 },
+        e: { r: dataNew.length - 1, c: lengthCount },
+      });
+      console.log(teamData);
+
+      teamData.forEach((item) => {
+        if (item[1] != 'Cộng') {
+          const endRow = dataNew.length - 1;
+          check = false;
+          if (
+            teamName === 'Tổ Thổi 1' ||
+            teamName === 'Tổ Thổi 2' ||
+            teamName === 'Tổ Thổi 3'
+          ) {
+            dataNew.push([item[0], item[1]], []);
+            dataNew[dataNew.length - 1].push('');
+            dataNew[dataNew.length - 1].push('');
+            merges.push({
+              s: { r: endRow - 1, c: 0 },
+              e: { r: endRow, c: 0 },
+            });
+            merges.push({
+              s: { r: endRow - 1, c: 1 },
+              e: { r: endRow, c: 1 },
+            });
+            let check = false;
+            let key;
+            for (let i = 2; i < item.length; i++) {
+              key = i;
+
+              if (typeof item[i] === 'string' || !item[i]) {
+                let time;
+                if (check) {
+                  const key =
+                    item[i] == 'k1' || item[i] == 'K1'
+                      ? 'k2'
+                      : item[i] == 'k3' || item[i] == 'K3'
+                      ? 'K1'
+                      : 'K3';
+                  time = this.mapFunc(key);
+                } else {
+                  time = this.mapFunc(item[i]);
+                }
+                if (!time) {
+                  check = true;
+                } else if (time.time1 && time.time2) {
+                  dataNew[dataNew.length - 2].push(time.time1);
+                  dataNew[dataNew.length - 2].push(time.time2);
+                  if (
+                    item[i] === 'k11' ||
+                    item[i] === 'K11' ||
+                    item[i] === 'K21' ||
+                    item[i] === 'k21'
+                  ) {
+                    dataNew[dataNew.length - 1].push(Number(7));
+                    dataNew[dataNew.length - 1].push('');
+                  } else {
+                    dataNew[dataNew.length - 1].push(Number(8));
+                    dataNew[dataNew.length - 1].push('');
+                  }
+                  if (check) {
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    check = false;
+                  }
+                } else {
+                  dataNew[dataNew.length - 2].push(time);
+                  dataNew[dataNew.length - 2].push('');
+                  dataNew[dataNew.length - 1].push('');
+                  dataNew[dataNew.length - 1].push('');
+                  if (check) {
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    check = false;
+                  }
+                }
+              } else {
+                dataNew[dataNew.length - 2].push(item[i]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push(item[i + 1]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                // Tăng ca
+                dataNew[dataNew.length - 2].push(item[i + 3]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push(item[i + 4]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push(item[i + 5]);
+                return;
+              }
+            }
+          } else if (
+            teamName === 'Tổ kiểm 1' ||
+            teamName === 'Tổ kiểm 2' ||
+            teamName === 'Tổ cắt dán 1' ||
+            teamName === 'Tổ cắt dán 2'
+          ) {
+            dataNew.push([item[0], item[1]], []);
+            const endRow = dataNew.length - 1;
+            dataNew[dataNew.length - 1].push('');
+            dataNew[dataNew.length - 1].push('');
+            merges.push({
+              s: { r: endRow - 1, c: 0 },
+              e: { r: endRow, c: 0 },
+            });
+            merges.push({
+              s: { r: endRow - 1, c: 1 },
+              e: { r: endRow, c: 1 },
+            });
+            let check = false;
+            let key;
+            for (let i = 2; i < item.length; i++) {
+              key = i;
+              if (typeof item[i] === 'string' || !item[i]) {
+                let time = this.mapFuncCatDan(item[i]);
+                if (check) {
+                  const key = item[i] == 'k1' || item[i] == 'K1' ? 'k2' : 'k1';
+                  time = this.mapFuncCatDan(key);
+                } else {
+                  time = this.mapFuncCatDan(item[i]);
+                }
+                if (!time) {
+                  check = true;
+                } else if (time.time1 && time.time2) {
+                  dataNew[dataNew.length - 2].push(time.time1);
+                  dataNew[dataNew.length - 2].push(time.time2);
+                  if (
+                    item[i] === 'k11' ||
+                    item[i] === 'K11' ||
+                    item[i] === 'K21' ||
+                    item[i] === 'k21'
+                  ) {
+                    dataNew[dataNew.length - 1].push(Number(7));
+                    dataNew[dataNew.length - 1].push('');
+                  } else {
+                    dataNew[dataNew.length - 1].push(Number(8));
+                    dataNew[dataNew.length - 1].push(1);
+                  }
+                  if (check) {
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    check = false;
+                  }
+                } else {
+                  dataNew[dataNew.length - 2].push(time);
+                  dataNew[dataNew.length - 2].push('');
+                  dataNew[dataNew.length - 1].push('');
+                  dataNew[dataNew.length - 1].push('');
+                  if (check) {
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    check = false;
+                  }
+                }
+              } else {
+                dataNew[dataNew.length - 2].push(item[i]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push(item[i + 1]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                // Tăng ca
+                dataNew[dataNew.length - 2].push(item[i + 3]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push(item[i + 4]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push(item[i + 5]);
+                return;
+              }
+            }
+          } else {
+            dataNew.push([item[0], item[1]], []);
+            const endRow = dataNew.length - 1;
+            dataNew[dataNew.length - 1].push('');
+            dataNew[dataNew.length - 1].push('');
+            merges.push({
+              s: { r: endRow - 1, c: 0 },
+              e: { r: endRow, c: 0 },
+            });
+            merges.push({
+              s: { r: endRow - 1, c: 1 },
+              e: { r: endRow, c: 1 },
+            });
+            let key;
+            for (let i = 2; i < item.length; i++) {
+              key = i;
+              if (typeof item[i] === 'string' || !item[i]) {
+                const time = this.mapFuncHC(item[i]);
+                if (!time) {
+                  check = true;
+                } else if (time.time1 && time.time2) {
+                  dataNew[dataNew.length - 2].push(time.time1);
+                  dataNew[dataNew.length - 2].push(time.time2);
+                  if (item[i] === 'HC1') {
+                    dataNew[dataNew.length - 1].push(Number(7));
+                    dataNew[dataNew.length - 1].push('');
+                  } else {
+                    dataNew[dataNew.length - 1].push(Number(8));
+                    dataNew[dataNew.length - 1].push('');
+                  }
+                  if (check) {
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    check = false;
+                  }
+                } else {
+                  dataNew[dataNew.length - 2].push(time);
+                  dataNew[dataNew.length - 2].push('');
+                  dataNew[dataNew.length - 1].push('');
+                  dataNew[dataNew.length - 1].push('');
+                  if (check) {
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    check = false;
+                  }
+                }
+              } else {
+                dataNew[dataNew.length - 2].push(item[i]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push(item[i + 1]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                // Tăng ca
+                dataNew[dataNew.length - 2].push(item[i + 3]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push(item[i + 4]);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push(item[i + 5]);
+                return;
+              }
+            }
+          }
+        } else {
+          dataNew.push([
+            '',
+            item[1],
+            ...this.getR(endDay),
+            ...this.getR(endDay),
+            item[endDay + 2],
+            '',
+            item[endDay + 3],
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            item[endDay + 5],
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            item[endDay + 6],
+            '',
+            '',
+            '',
+            '',
+            item[endDay + 7],
+          ]);
+        }
+      });
+      dataNew.push([]);
+      dataNew.push([
+        '',
+        '',
+        'Phụ trách chấm công',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Đơn vị',
+      ]);
+      dataNew.push([]);
+      dataNew.push([]);
+    });
+
+    // Tạo một workbook mới
+
+    dataNew.forEach((rowData: any[]) => {
+      newWorksheet.addRow(rowData);
+    });
+    const mergedSet = new Set<string>();
+
+    merges.forEach((merge) => {
+      const key = `${merge.s.r}-${merge.s.c}-${merge.e.r}-${merge.e.c}`;
+      if (!mergedSet.has(key)) {
+        mergedSet.add(key);
+
+        const startRow = merge.s.r + 1;
+        const startCol = merge.s.c + 1;
+        const endRow = merge.e.r + 1;
+        const endCol = merge.e.c + 1;
+
+        // Chỉ merge nếu là merge dọc
+        if (startCol === endCol && startRow !== endRow) {
+          try {
+            newWorksheet.mergeCells(startRow, startCol, endRow, endCol);
+
+            // Căn giữa cả chiều ngang và dọc
+            const cell = newWorksheet.getCell(startRow, startCol);
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          } catch (err) {
+            console.warn(
+              `Skip merge due to conflict (${startRow},${startCol}→${endRow},${endCol})`,
+              err
+            );
+          }
+        }
+      } else {
+        console.warn(`Duplicate merge skipped: ${key}`);
+      }
+    });
+
+    // Thêm merge nếu có
+    newWorksheet.eachRow({ includeEmpty: true }, (row) => {
+      row.eachCell({ includeEmpty: true }, (cell) => {
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' },
+        };
+      });
+    });
+    this.workbook2 = newWorkbook;
+    console.log('done');
+  }
+  // Sau khi tạo xong dataNew, tạo worksheet mới và cập nhật workbook:
+  // Cập nhật merges nếu có:
+  // ws['!merges'] = merges;
+  encodeCell(r: number, c: number) {
+    // c là số cột, convert sang chữ cái (A, B, C,...)
+    const colLetter = String.fromCharCode(65 + c); // đơn giản cho 26 cột đầu
+    return `${colLetter}${r + 1}`; // r + 1 vì r là 0-based, Excel là 1-based
+  }
+  exportExcel() {
+    this.workbook2.xlsx.writeBuffer().then((buffer: BlobPart) => {
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      saveAs(blob, `BangChamCong_${this.monthYear}.xlsx`);
+    });
+  }
+  getR(daysInMonth: any) {
+    return new Array(daysInMonth).fill('');
+  }
+}
