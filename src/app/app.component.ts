@@ -14,10 +14,21 @@ import { buffer } from 'rxjs';
   imports: [FormsModule],
 })
 export class AppComponent {
+  selectedDayOff: string = 'saturday';
   workbook: XLSX.WorkBook | null = null;
   monthYear: string = '';
   workbook2: any;
+  onDayOffChange(event: Event): void {
+    const selectedValue = (event.target as HTMLSelectElement).value;
+    console.log('Bạn đã chọn nghỉ:', selectedValue);
 
+    // Gắn logic tại đây nếu muốn xử lý tiếp theo
+    if (selectedValue === 'saturday') {
+      // ví dụ: xử lý tính ngày công không tính thứ 7
+    } else if (selectedValue === 'sunday') {
+      // xử lý không tính chủ nhật
+    }
+  }
   onFileChange(event: any) {
     const file = event.target.files[0];
     const reader = new FileReader();
@@ -306,8 +317,6 @@ export class AppComponent {
       let check = false;
 
       const teamData = this.findTeam(teamName, sheetData);
-
-      const startRow = dataNew.length;
       dataNew.push([teamName]);
       merges.push({
         s: { r: dataNew.length - 1, c: 0 },
@@ -354,7 +363,14 @@ export class AppComponent {
                   time = this.mapFunc(item[i]);
                 }
                 if (!time) {
-                  check = true;
+                   if (this.selectedDayOff == 'sunday') {
+                    check = true;
+                  } else {
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    dataNew[dataNew.length - 1].push('');
+                  }
                 } else if (time.time1 && time.time2) {
                   dataNew[dataNew.length - 2].push(time.time1);
                   dataNew[dataNew.length - 2].push(time.time2);
@@ -454,7 +470,14 @@ export class AppComponent {
                   time = this.mapFuncCatDan(item[i]);
                 }
                 if (!time) {
-                  check = true;
+                   if (this.selectedDayOff == 'sunday') {
+                    check = true;
+                  } else {
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    dataNew[dataNew.length - 1].push('');
+                  }
                 } else if (time.time1 && time.time2) {
                   dataNew[dataNew.length - 2].push(time.time1);
                   dataNew[dataNew.length - 2].push(time.time2);
@@ -542,7 +565,14 @@ export class AppComponent {
               if (typeof item[i] === 'string' || !item[i]) {
                 const time = this.mapFuncHC(item[i]);
                 if (!time) {
-                  check = true;
+                  if (this.selectedDayOff == 'sunday') {
+                    check = true;
+                  } else {
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    dataNew[dataNew.length - 1].push('');
+                  }
                 } else if (time.time1 && time.time2) {
                   dataNew[dataNew.length - 2].push(time.time1);
                   dataNew[dataNew.length - 2].push(time.time2);

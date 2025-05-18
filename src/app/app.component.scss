@@ -1,0 +1,67 @@
+.form {
+  max-width: 500px;
+  margin: 40px auto;
+  padding: 30px 24px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 123, 255, 0.1);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  border: 1px solid #e6e6e6;
+}
+
+.form label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 15px;
+}
+
+.form input[type='month'],
+.form input[type='file'],
+.form select {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 14px;
+  margin-bottom: 20px;
+  border: 1px solid #ccd6dd;
+  border-radius: 8px;
+  background-color: #f9fbfc;
+  transition: border-color 0.3s ease;
+}
+
+.form input[type='month']:focus,
+.form input[type='file']:focus,
+.form select:focus {
+  outline: none;
+  border-color: #007bff;
+  background-color: #ffffff;
+}
+
+.form button {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  background-color: #007bff;
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.1s;
+}
+
+.form button:hover {
+  background-color: #0069d9;
+}
+
+.form button:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 600px) {
+  .form {
+    padding: 20px;
+    margin: 20px;
+  }
+}

@@ -6,8 +6,13 @@
     [(ngModel)]="monthYear"
     (change)="onMonthChange($event)"
   />
+  <select [(ngModel)]="selectedDayOff" (change)="onDayOffChange($event)">
+    <option [value]="'saturday'">Nghỉ thứ 7</option>
+    <option [value]="'sunday'">Nghỉ CN</option>
+  </select>
 
-  <input type="file" (change)="onFileChange($event)" />
+  <label for="fileInput">Chọn file Excel:</label>
+  <input type="file" id="fileInput" (change)="onFileChange($event)" />
 
-  <button (click)="exportExcel()">Save Updated File</button>
+  <button (click)="exportExcel()">Lưu file</button>
 </div>
