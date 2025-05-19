@@ -305,9 +305,9 @@ export class AppComponent {
     );
 
     const dataTo = [
-      'Trục mực',
-      'Tổ KTSX',
-      'Tổ Cấp dưỡng',
+      'Hành chính',
+      "Tổ KTSX, VC",
+      "Tổ Cấp dưỡng, vệ sinh",
       'Tổ Thổi 1',
       'Tổ Thổi 2',
       'Tổ Thổi 3',
@@ -315,9 +315,6 @@ export class AppComponent {
       'Tổ cắt dán 2',
       'Tổ kiểm 1',
       'Tổ kiểm 2',
-      'Tổ vận chuyển',
-      'Tổ vệ sinh',
-      'Tổ văn phòng + KCS',
     ];
 
     dataTo.forEach((teamName) => {
