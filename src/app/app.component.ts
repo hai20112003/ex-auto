@@ -21,11 +21,14 @@ export class AppComponent {
   onDayOffChange(event: Event): void {
     const selectedValue = (event.target as HTMLSelectElement).value;
     console.log('Bạn đã chọn nghỉ:', selectedValue);
+      this.selectedDayOff = selectedValue;
 
     // Gắn logic tại đây nếu muốn xử lý tiếp theo
     if (selectedValue === 'saturday') {
+      this.selectedDayOff = selectedValue;
       // ví dụ: xử lý tính ngày công không tính thứ 7
     } else if (selectedValue === 'sunday') {
+      this.selectedDayOff = selectedValue;
       // xử lý không tính chủ nhật
     }
   }
@@ -674,63 +677,47 @@ export class AppComponent {
         }
       });
       dataNew.push([]);
-      dataNew.push([
-        '',
-        '',
-        'Phụ trách chấm công',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        'Đơn vị',
-      ]);
       dataNew.push([]);
       dataNew.push([]);
     });
-
+    
     // Tạo một workbook mới
-
+    console.log(dataNew);
+    
     dataNew.forEach((rowData: any[]) => {
       newWorksheet.addRow(rowData);
     });
     const mergedSet = new Set<string>();
 
-    merges.forEach((merge) => {
-      const key = `${merge.s.r}-${merge.s.c}-${merge.e.r}-${merge.e.c}`;
-      if (!mergedSet.has(key)) {
-        mergedSet.add(key);
+    // merges.forEach((merge) => {
+    //   const key = `${merge.s.r}-${merge.s.c}-${merge.e.r}-${merge.e.c}`;
+    //   if (!mergedSet.has(key)) {
+    //     mergedSet.add(key);
 
-        const startRow = merge.s.r + 1;
-        const startCol = merge.s.c + 1;
-        const endRow = merge.e.r + 1;
-        const endCol = merge.e.c + 1;
+    //     const startRow = merge.s.r + 1;
+    //     const startCol = merge.s.c + 1;
+    //     const endRow = merge.e.r + 1;
+    //     const endCol = merge.e.c + 1;
 
-        // Chỉ merge nếu là merge dọc
-        if (startCol === endCol && startRow !== endRow) {
-          try {
-            newWorksheet.mergeCells(startRow, startCol, endRow, endCol);
+    //     // Chỉ merge nếu là merge dọc
+    //     if (startCol === endCol && startRow !== endRow) {
+    //       try {
+    //         newWorksheet.mergeCells(startRow, startCol, endRow, endCol);
 
-            // Căn giữa cả chiều ngang và dọc
-            const cell = newWorksheet.getCell(startRow, startCol);
-            cell.alignment = { vertical: 'middle', horizontal: 'center' };
-          } catch (err) {
-            console.warn(
-              `Skip merge due to conflict (${startRow},${startCol}→${endRow},${endCol})`,
-              err
-            );
-          }
-        }
-      } else {
-        console.warn(`Duplicate merge skipped: ${key}`);
-      }
-    });
+    //         // Căn giữa cả chiều ngang và dọc
+    //         const cell = newWorksheet.getCell(startRow, startCol);
+    //         cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    //       } catch (err) {
+    //         console.warn(
+    //           `Skip merge due to conflict (${startRow},${startCol}→${endRow},${endCol})`,
+    //           err
+    //         );
+    //       }
+    //     }
+    //   } else {
+    //     console.warn(`Duplicate merge skipped: ${key}`);
+    //   }
+    // });
 
     // Thêm merge nếu có
     newWorksheet.eachRow({ includeEmpty: true }, (row) => {
