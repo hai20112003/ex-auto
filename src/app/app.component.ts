@@ -229,7 +229,7 @@ export class AppComponent {
       '',
       '',
       '',
-      ''
+      'Ký tên'
     );
     dataNew[5].push(
       'NT',
@@ -297,6 +297,10 @@ export class AppComponent {
       {
         s: { r: 4, c: dataNew[4].indexOf('Vắng KP') },
         e: { r: 5, c: dataNew[4].indexOf('Vắng KP') },
+      },
+       {
+        s: { r: 4, c: dataNew[4].indexOf('Ký tên') },
+        e: { r: 5, c: dataNew[4].indexOf('Ký tên') },
       }
     );
 
@@ -321,11 +325,6 @@ export class AppComponent {
 
       const teamData = this.findTeam(teamName, sheetData);
       dataNew.push([teamName]);
-      merges.push({
-        s: { r: dataNew.length - 1, c: 0 },
-        e: { r: dataNew.length - 1, c: lengthCount },
-      });
-      console.log(teamData);
 
       teamData.forEach((item) => {
         if (item[1] != 'Cộng') {
@@ -339,14 +338,6 @@ export class AppComponent {
             dataNew.push([item[0], item[1]], []);
             dataNew[dataNew.length - 1].push('');
             dataNew[dataNew.length - 1].push('');
-            merges.push({
-              s: { r: endRow - 1, c: 0 },
-              e: { r: endRow, c: 0 },
-            });
-            merges.push({
-              s: { r: endRow - 1, c: 1 },
-              e: { r: endRow, c: 1 },
-            });
             let check = false;
             let key;
             for (let i = 2; i < item.length; i++) {
@@ -439,6 +430,8 @@ export class AppComponent {
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push(item[i + 5]);
+                dataNew[dataNew.length - 2].push('');
+
                 return;
               }
             }
@@ -452,14 +445,6 @@ export class AppComponent {
             const endRow = dataNew.length - 1;
             dataNew[dataNew.length - 1].push('');
             dataNew[dataNew.length - 1].push('');
-            merges.push({
-              s: { r: endRow - 1, c: 0 },
-              e: { r: endRow, c: 0 },
-            });
-            merges.push({
-              s: { r: endRow - 1, c: 1 },
-              e: { r: endRow, c: 1 },
-            });
             let check = false;
             let key;
             for (let i = 2; i < item.length; i++) {
@@ -546,6 +531,7 @@ export class AppComponent {
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push(item[i + 5]);
+                dataNew[dataNew.length - 2].push('');
                 return;
               }
             }
@@ -554,14 +540,7 @@ export class AppComponent {
             const endRow = dataNew.length - 1;
             dataNew[dataNew.length - 1].push('');
             dataNew[dataNew.length - 1].push('');
-            merges.push({
-              s: { r: endRow - 1, c: 0 },
-              e: { r: endRow, c: 0 },
-            });
-            merges.push({
-              s: { r: endRow - 1, c: 1 },
-              e: { r: endRow, c: 1 },
-            });
+           
             let key;
             for (let i = 2; i < item.length; i++) {
               key = i;
@@ -636,6 +615,7 @@ export class AppComponent {
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push(item[i + 5]);
+                dataNew[dataNew.length - 2].push('');
                 return;
               }
             }
@@ -687,49 +667,77 @@ export class AppComponent {
     dataNew.forEach((rowData: any[]) => {
       newWorksheet.addRow(rowData);
     });
+
+// Giả sử bạn đã có dữ liệu trong newWorksheet rồi
+for (let rowIndex = 1; rowIndex <= 6; rowIndex++) {
+  const row = newWorksheet.getRow(rowIndex);
+  const totalCols = newWorksheet.columnCount;
+  
+  for (let col = 1; col <= totalCols; col++) {
+    const cell = row.getCell(col);
+    // Chỉ set font in đậm, giữ nguyên nền
+    cell.font = {
+      ...cell.font,  // giữ nguyên các thuộc tính font khác nếu có
+      bold: true,
+    };
+  }
+  row.commit();
+}
+
+
+
     const mergedSet = new Set<string>();
 
-    // merges.forEach((merge) => {
-    //   const key = `${merge.s.r}-${merge.s.c}-${merge.e.r}-${merge.e.c}`;
-    //   if (!mergedSet.has(key)) {
-    //     mergedSet.add(key);
+    merges.forEach((merge) => {
+      const key = `${merge.s.r}-${merge.s.c}-${merge.e.r}-${merge.e.c}`;
+      if (!mergedSet.has(key)) {
+        mergedSet.add(key);
 
-    //     const startRow = merge.s.r + 1;
-    //     const startCol = merge.s.c + 1;
-    //     const endRow = merge.e.r + 1;
-    //     const endCol = merge.e.c + 1;
+        const startRow = merge.s.r + 1;
+        const startCol = merge.s.c + 1;
+        const endRow = merge.e.r + 1;
+        const endCol = merge.e.c + 1;
 
-    //     // Chỉ merge nếu là merge dọc
-    //     if (startCol === endCol && startRow !== endRow) {
-    //       try {
-    //         newWorksheet.mergeCells(startRow, startCol, endRow, endCol);
+        // Chỉ merge nếu là merge dọc
+          try {
+            newWorksheet.mergeCells(startRow, startCol, endRow, endCol);
 
-    //         // Căn giữa cả chiều ngang và dọc
-    //         const cell = newWorksheet.getCell(startRow, startCol);
-    //         cell.alignment = { vertical: 'middle', horizontal: 'center' };
-    //       } catch (err) {
-    //         console.warn(
-    //           `Skip merge due to conflict (${startRow},${startCol}→${endRow},${endCol})`,
-    //           err
-    //         );
-    //       }
-    //     }
-    //   } else {
-    //     console.warn(`Duplicate merge skipped: ${key}`);
-    //   }
-    // });
-
-    // Thêm merge nếu có
-    newWorksheet.eachRow({ includeEmpty: true }, (row) => {
-      row.eachCell({ includeEmpty: true }, (cell) => {
-        cell.border = {
-          top: { style: 'thin' },
-          left: { style: 'thin' },
-          bottom: { style: 'thin' },
-          right: { style: 'thin' },
-        };
-      });
+            // Căn giữa cả chiều ngang và dọc
+            const cell = newWorksheet.getCell(startRow, startCol);
+            cell.alignment = { vertical: 'middle'};
+          } catch (err) {
+            console.warn(
+              `Skip merge due to conflict (${startRow},${startCol}→${endRow},${endCol})`,
+              err
+            );
+          }
+      } else {
+        console.warn(`Duplicate merge skipped: ${key}`);
+      }
     });
+newWorksheet.eachRow({ includeEmpty: true }, (row) => {
+  row.eachCell({ includeEmpty: true }, (cell) => {
+    if (cell.value && typeof cell.value === 'string') {
+      if (dataTo.includes(cell.value.trim())) {
+        cell.font = { bold: true };
+      }
+    }
+  });
+});
+    // Thêm merge nếu có
+  newWorksheet.eachRow({ includeEmpty: true }, (row) => {
+  if (row.number >= 5) {
+    row.eachCell({ includeEmpty: true }, (cell) => {
+      cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' },
+      };
+    });
+  }
+});
+
     this.workbook2 = newWorkbook;
     console.log('done');
   }
