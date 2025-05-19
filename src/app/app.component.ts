@@ -161,7 +161,7 @@ export class AppComponent {
     }
     let merges = [];
 
-    let worksheet = this.workbook.Sheets[this.workbook.SheetNames[1]];
+    let worksheet = this.workbook.Sheets[this.workbook.SheetNames[0]];
     let sheetData = XLSX.utils.sheet_to_json<any[]>(worksheet, { header: 1 });
 
     let [year, month] = this.monthYear.split('-');
