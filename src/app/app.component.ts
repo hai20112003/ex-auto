@@ -577,10 +577,18 @@ export class AppComponent {
                     check = false;
                   }
                 } else {
-                  dataNew[dataNew.length - 2].push(time);
-                  dataNew[dataNew.length - 2].push('');
-                  dataNew[dataNew.length - 1].push('');
-                  dataNew[dataNew.length - 1].push('');
+                  if (check) {
+                    const time = this.mapFuncHC('HC');
+                    dataNew[dataNew.length - 2].push(time.time1);
+                    dataNew[dataNew.length - 2].push(time.time2);
+                    dataNew[dataNew.length - 1].push(Number(8));
+                    dataNew[dataNew.length - 1].push('');
+                  } else {
+                    dataNew[dataNew.length - 2].push(time);
+                    dataNew[dataNew.length - 2].push('');
+                    dataNew[dataNew.length - 1].push('');
+                    dataNew[dataNew.length - 1].push('');
+                  }
                   if (check) {
                     dataNew[dataNew.length - 2].push('');
                     dataNew[dataNew.length - 2].push('');
