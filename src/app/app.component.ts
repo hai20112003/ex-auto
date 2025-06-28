@@ -133,6 +133,41 @@ export class AppComponent {
       return x;
     }
   }
+  isInRange(time: string, start: string, end: string): boolean {
+    const [h, m] = time.split(':').map(Number);
+    const [hs, ms] = start.split(':').map(Number);
+    const [he, me] = end.split(':').map(Number);
+
+    const t = h * 60 + m;
+    const s = hs * 60 + ms;
+    const e = he * 60 + me;
+
+    return t >= s && t <= e;
+  }
+
+  countNightShiftPairs(arr: any[]): number {
+    let count = 0;
+    for (let i = 0; i < arr.length - 1; i++) {
+      const first = arr[i];
+      const second = arr[i + 1];
+
+      if (
+        typeof first === 'string' &&
+        typeof second === 'string' &&
+        /^\d{2}:\d{2}$/.test(first) &&
+        /^\d{2}:\d{2}$/.test(second)
+      ) {
+        if (
+          this.isInRange(first, '21:50', '22:03') &&
+          this.isInRange(second, '06:00', '06:10')
+        ) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
   findTeam(teamName: any, dataArray: any[][]): any[] {
     const data = [];
 
@@ -402,6 +437,8 @@ export class AppComponent {
                 let total78 = dataNew[dataNew.length - 1].filter(
                   (item) => item === 7 || item === 8
                 ).length;
+                console.log(dataNew[dataNew.length - 2]);
+                const result = this.countNightShiftPairs(dataNew[dataNew.length - 2]);
                 dataNew[dataNew.length - 2].push(total78);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push(item[i + 1]);
@@ -415,7 +452,7 @@ export class AppComponent {
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 // Tăng ca
-                dataNew[dataNew.length - 2].push(item[i + 3]);
+                dataNew[dataNew.length - 2].push(result);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
 
@@ -519,7 +556,7 @@ export class AppComponent {
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 // Tăng ca
-                dataNew[dataNew.length - 2].push(item[i + 3]);
+                dataNew[dataNew.length - 2].push(total78);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
 
@@ -634,9 +671,12 @@ export class AppComponent {
             }
           }
         } else {
-          const data = await this.getEmployeesByGroupWithHeader(dataNew, teamName);
+          const data = await this.getEmployeesByGroupWithHeader(
+            dataNew,
+            teamName
+          );
           console.log(data);
-          
+
           let count = 0;
           for (const row of data) {
             for (const value of row) {
@@ -646,7 +686,7 @@ export class AppComponent {
             }
           }
           console.log(count);
-          
+
           dataNew.push([
             '',
             item[1],
@@ -765,34 +805,34 @@ export class AppComponent {
     console.log('done');
   }
   getEmployeesByGroupWithHeader(data: string | any[], groupName: any) {
-  const result = [];
+    const result = [];
 
-  for (let i = 0; i < data.length; i++) {
-    const row = data[i];
+    for (let i = 0; i < data.length; i++) {
+      const row = data[i];
 
-    if (Array.isArray(row) && row.length === 1 && row[0] === groupName) {
-      let j = i + 1;
-      while (j < data.length) {
-        const nextRow = data[j];
+      if (Array.isArray(row) && row.length === 1 && row[0] === groupName) {
+        let j = i + 1;
+        while (j < data.length) {
+          const nextRow = data[j];
 
-        // Nếu là dòng chính (tên nhân viên), thì lấy dòng phụ (dòng kế tiếp)
-        if (Array.isArray(nextRow) && typeof nextRow[1] === 'string') {
-          const subRow = data[j + 1]; // dòng phụ
-          if (Array.isArray(subRow)) {
-            result.push(subRow);
+          // Nếu là dòng chính (tên nhân viên), thì lấy dòng phụ (dòng kế tiếp)
+          if (Array.isArray(nextRow) && typeof nextRow[1] === 'string') {
+            const subRow = data[j + 1]; // dòng phụ
+            if (Array.isArray(subRow)) {
+              result.push(subRow);
+            }
+            j += 2; // bỏ qua 2 dòng
+          } else {
+            break; // kết thúc group
           }
-          j += 2; // bỏ qua 2 dòng
-        } else {
-          break; // kết thúc group
         }
+
+        break; // chỉ lấy một group
       }
-
-      break; // chỉ lấy một group
     }
-  }
 
-  return result;
-}
+    return result;
+  }
 
   // Sau khi tạo xong dataNew, tạo worksheet mới và cập nhật workbook:
   // Cập nhật merges nếu có:
