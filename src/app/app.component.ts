@@ -348,9 +348,7 @@ export class AppComponent {
                     ? 'k2'
                     : item[i] == 'k3' || item[i] == 'K3'
                     ? 'K1'
-                    : item[i] == 'k2' || item[i] == 'K2'
-                    ? 'K3'
-                    : item[i];
+                    : 'K3';
                   time = this.mapFunc(key);
                 } else {
                   time = this.mapFunc(item[i]);
@@ -451,12 +449,7 @@ export class AppComponent {
               if (typeof item[i] === 'string' || !item[i]) {
                 let time = this.mapFuncCatDan(item[i]);
                 if (check) {
-                  const key =
-                    item[i] == 'k1' || item[i] == 'K1'
-                      ? 'k2'
-                      : item[i] !== 'k1'
-                      ? item[i]
-                      : 'K1';
+                  const key = item[i] == 'k1' || item[i] == 'K1' ? 'k2' : 'K1';
                   time = this.mapFuncCatDan(key);
                 } else {
                   time = this.mapFuncCatDan(item[i]);
