@@ -344,11 +344,9 @@ export class AppComponent {
                 let time;
                 if (check) {
                   const key =
-                    item[i] == 'k1' || item[i] == 'K1'
-                      ? 'k2'
-                      : item[i] == 'k3' || item[i] == 'K3'
-                      ? 'K1' 
-                      : (item[i] == 'k2' || item[i] == 'K2'? 'K3' : item[i-2]) ;
+                    item[i - 2] == 'k3' || item[i - 2] == 'K3'
+                      ? 'N'
+                      : item[i - 2];
                   time = this.mapFunc(key);
                 } else {
                   time = this.mapFunc(item[i]);
@@ -369,7 +367,9 @@ export class AppComponent {
                     item[i] === 'k11' ||
                     item[i] === 'K11' ||
                     item[i] === 'K21' ||
-                    item[i] === 'k21'
+                    item[i] === 'k21' ||
+                    item[i] === 'K31' ||
+                    item[i] === 'k31'
                   ) {
                     dataNew[dataNew.length - 1].push(Number(7));
                     dataNew[dataNew.length - 1].push('');
@@ -389,6 +389,7 @@ export class AppComponent {
                   dataNew[dataNew.length - 2].push('');
                   dataNew[dataNew.length - 1].push('');
                   dataNew[dataNew.length - 1].push('');
+
                   if (check) {
                     dataNew[dataNew.length - 2].push('');
                     dataNew[dataNew.length - 2].push('');
@@ -398,7 +399,10 @@ export class AppComponent {
                   }
                 }
               } else {
-                dataNew[dataNew.length - 2].push(item[i]);
+                let total78 = dataNew[dataNew.length - 1].filter(
+                  (item) => item === 7 || item === 8
+                ).length;
+                dataNew[dataNew.length - 2].push(total78);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push(item[i + 1]);
                 dataNew[dataNew.length - 2].push('');
@@ -449,12 +453,7 @@ export class AppComponent {
               if (typeof item[i] === 'string' || !item[i]) {
                 let time = this.mapFuncCatDan(item[i]);
                 if (check) {
-                  const key =
-                    item[i] == 'k1' || item[i] == 'K1'
-                      ? 'k2'
-                      : item[i] == 'k2' || item[i] == 'K2'
-                      ? 'k1'
-                      : item[i - 2];
+                  const key = item[i - 2];
                   time = this.mapFuncCatDan(key);
                 } else {
                   time = this.mapFuncCatDan(item[i]);
@@ -504,7 +503,10 @@ export class AppComponent {
                   }
                 }
               } else {
-                dataNew[dataNew.length - 2].push(item[i]);
+                let total78 = dataNew[dataNew.length - 1].filter(
+                  (item) => item === 7 || item === 8
+                ).length;
+                dataNew[dataNew.length - 2].push(total78);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push(item[i + 1]);
                 dataNew[dataNew.length - 2].push('');
@@ -594,7 +596,12 @@ export class AppComponent {
                   }
                 }
               } else {
-                dataNew[dataNew.length - 2].push(item[i]);
+                console.log(dataNew[dataNew.length - 1]);
+
+                let total78 = dataNew[dataNew.length - 1].filter(
+                  (item) => item === 7 || item === 8
+                ).length;
+                dataNew[dataNew.length - 2].push(total78);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push(item[i + 1]);
                 dataNew[dataNew.length - 2].push('');
