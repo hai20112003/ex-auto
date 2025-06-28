@@ -21,7 +21,7 @@ export class AppComponent {
   onDayOffChange(event: Event): void {
     const selectedValue = (event.target as HTMLSelectElement).value;
     console.log('Bạn đã chọn nghỉ:', selectedValue);
-    this.selectedDayOff = selectedValue;
+      this.selectedDayOff = selectedValue;
 
     // Gắn logic tại đây nếu muốn xử lý tiếp theo
     if (selectedValue === 'saturday') {
@@ -298,7 +298,7 @@ export class AppComponent {
         s: { r: 4, c: dataNew[4].indexOf('Vắng KP') },
         e: { r: 5, c: dataNew[4].indexOf('Vắng KP') },
       },
-      {
+       {
         s: { r: 4, c: dataNew[4].indexOf('Ký tên') },
         e: { r: 5, c: dataNew[4].indexOf('Ký tên') },
       }
@@ -306,8 +306,8 @@ export class AppComponent {
 
     const dataTo = [
       'Hành chính',
-      'Tổ KTSX, VC',
-      'Tổ Cấp dưỡng, vệ sinh',
+      "Tổ KTSX, VC",
+      "Tổ Cấp dưỡng, vệ sinh",
       'Tổ Thổi 1',
       'Tổ Thổi 2',
       'Tổ Thổi 3',
@@ -343,18 +343,18 @@ export class AppComponent {
               if (typeof item[i] === 'string' || !item[i]) {
                 let time;
                 if (check) {
-                  const key = item[i];
-                  item[i] == 'k1' || item[i] == 'K1'
-                    ? 'k2'
-                    : item[i] == 'k3' || item[i] == 'K3'
-                    ? 'K1'
-                    : 'K3';
+                  const key =
+                    item[i] == 'k1' || item[i] == 'K1'
+                      ? 'k2'
+                      : item[i] == 'k3' || item[i] == 'K3'
+                      ? 'K1'
+                      : 'K3';
                   time = this.mapFunc(key);
                 } else {
                   time = this.mapFunc(item[i]);
                 }
                 if (!time) {
-                  if (this.selectedDayOff == 'sunday') {
+                   if (this.selectedDayOff == 'sunday') {
                     check = true;
                   } else {
                     dataNew[dataNew.length - 2].push('');
@@ -449,13 +449,13 @@ export class AppComponent {
               if (typeof item[i] === 'string' || !item[i]) {
                 let time = this.mapFuncCatDan(item[i]);
                 if (check) {
-                  const key = item[i] == 'k1' || item[i] == 'K1' ? 'k2' : 'K1';
+                  const key = item[i] == 'k1' || item[i] == 'K1' ? 'k2' : 'k1';
                   time = this.mapFuncCatDan(key);
                 } else {
                   time = this.mapFuncCatDan(item[i]);
                 }
                 if (!time) {
-                  if (this.selectedDayOff == 'sunday') {
+                   if (this.selectedDayOff == 'sunday') {
                     check = true;
                   } else {
                     dataNew[dataNew.length - 2].push('');
@@ -537,12 +537,18 @@ export class AppComponent {
             const endRow = dataNew.length - 1;
             dataNew[dataNew.length - 1].push('');
             dataNew[dataNew.length - 1].push('');
-
+           
             let key;
             for (let i = 2; i < item.length; i++) {
               key = i;
               if (typeof item[i] === 'string' || !item[i]) {
-                const time = this.mapFuncHC(item[i]);
+                let time;
+
+                 if (check) {
+                  time = this.mapFuncHC('HC');
+                } else {
+                  time = this.mapFuncHC(item[i]);
+                }
                 if (!time) {
                   if (this.selectedDayOff == 'sunday') {
                     check = true;
@@ -570,18 +576,10 @@ export class AppComponent {
                     check = false;
                   }
                 } else {
-                  if (check) {
-                    const time = this.mapFuncHC('HC');
-                    dataNew[dataNew.length - 2].push(time.time1);
-                    dataNew[dataNew.length - 2].push(time.time2);
-                    dataNew[dataNew.length - 1].push(Number(8));
-                    dataNew[dataNew.length - 1].push('');
-                  } else {
-                    dataNew[dataNew.length - 2].push(time);
-                    dataNew[dataNew.length - 2].push('');
-                    dataNew[dataNew.length - 1].push('');
-                    dataNew[dataNew.length - 1].push('');
-                  }
+                  dataNew[dataNew.length - 2].push(time);
+                  dataNew[dataNew.length - 2].push('');
+                  dataNew[dataNew.length - 1].push('');
+                  dataNew[dataNew.length - 1].push('');
                   if (check) {
                     dataNew[dataNew.length - 2].push('');
                     dataNew[dataNew.length - 2].push('');
@@ -665,29 +663,31 @@ export class AppComponent {
       dataNew.push([]);
       dataNew.push([]);
     });
-
+    
     // Tạo một workbook mới
     console.log(dataNew);
-
+    
     dataNew.forEach((rowData: any[]) => {
       newWorksheet.addRow(rowData);
     });
 
-    // Giả sử bạn đã có dữ liệu trong newWorksheet rồi
-    for (let rowIndex = 1; rowIndex <= 6; rowIndex++) {
-      const row = newWorksheet.getRow(rowIndex);
-      const totalCols = newWorksheet.columnCount;
+// Giả sử bạn đã có dữ liệu trong newWorksheet rồi
+for (let rowIndex = 1; rowIndex <= 6; rowIndex++) {
+  const row = newWorksheet.getRow(rowIndex);
+  const totalCols = newWorksheet.columnCount;
+  
+  for (let col = 1; col <= totalCols; col++) {
+    const cell = row.getCell(col);
+    // Chỉ set font in đậm, giữ nguyên nền
+    cell.font = {
+      ...cell.font,  // giữ nguyên các thuộc tính font khác nếu có
+      bold: true,
+    };
+  }
+  row.commit();
+}
 
-      for (let col = 1; col <= totalCols; col++) {
-        const cell = row.getCell(col);
-        // Chỉ set font in đậm, giữ nguyên nền
-        cell.font = {
-          ...cell.font, // giữ nguyên các thuộc tính font khác nếu có
-          bold: true,
-        };
-      }
-      row.commit();
-    }
+
 
     const mergedSet = new Set<string>();
 
@@ -702,44 +702,44 @@ export class AppComponent {
         const endCol = merge.e.c + 1;
 
         // Chỉ merge nếu là merge dọc
-        try {
-          newWorksheet.mergeCells(startRow, startCol, endRow, endCol);
+          try {
+            newWorksheet.mergeCells(startRow, startCol, endRow, endCol);
 
-          // Căn giữa cả chiều ngang và dọc
-          const cell = newWorksheet.getCell(startRow, startCol);
-          cell.alignment = { vertical: 'middle' };
-        } catch (err) {
-          console.warn(
-            `Skip merge due to conflict (${startRow},${startCol}→${endRow},${endCol})`,
-            err
-          );
-        }
+            // Căn giữa cả chiều ngang và dọc
+            const cell = newWorksheet.getCell(startRow, startCol);
+            cell.alignment = { vertical: 'middle'};
+          } catch (err) {
+            console.warn(
+              `Skip merge due to conflict (${startRow},${startCol}→${endRow},${endCol})`,
+              err
+            );
+          }
       } else {
         console.warn(`Duplicate merge skipped: ${key}`);
       }
     });
-    newWorksheet.eachRow({ includeEmpty: true }, (row) => {
-      row.eachCell({ includeEmpty: true }, (cell) => {
-        if (cell.value && typeof cell.value === 'string') {
-          if (dataTo.includes(cell.value.trim())) {
-            cell.font = { bold: true };
-          }
-        }
-      });
-    });
-    // Thêm merge nếu có
-    newWorksheet.eachRow({ includeEmpty: true }, (row) => {
-      if (row.number >= 5) {
-        row.eachCell({ includeEmpty: true }, (cell) => {
-          cell.border = {
-            top: { style: 'thin' },
-            left: { style: 'thin' },
-            bottom: { style: 'thin' },
-            right: { style: 'thin' },
-          };
-        });
+newWorksheet.eachRow({ includeEmpty: true }, (row) => {
+  row.eachCell({ includeEmpty: true }, (cell) => {
+    if (cell.value && typeof cell.value === 'string') {
+      if (dataTo.includes(cell.value.trim())) {
+        cell.font = { bold: true };
       }
+    }
+  });
+});
+    // Thêm merge nếu có
+  newWorksheet.eachRow({ includeEmpty: true }, (row) => {
+  if (row.number >= 5) {
+    row.eachCell({ includeEmpty: true }, (cell) => {
+      cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' },
+      };
     });
+  }
+});
 
     this.workbook2 = newWorkbook;
     console.log('done');
