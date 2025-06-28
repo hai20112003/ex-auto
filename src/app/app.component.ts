@@ -21,7 +21,6 @@ export class AppComponent {
   onDayOffChange(event: Event): void {
     const selectedValue = (event.target as HTMLSelectElement).value;
     console.log('Bạn đã chọn nghỉ:', selectedValue);
-    this.selectedDayOff = selectedValue;
 
     // Gắn logic tại đây nếu muốn xử lý tiếp theo
     if (selectedValue === 'saturday') {
@@ -321,9 +320,10 @@ export class AppComponent {
       let check = false;
 
       const teamData = this.findTeam(teamName, sheetData);
+
       dataNew.push([teamName]);
 
-      teamData.forEach((item) => {
+      teamData.forEach(async (item) => {
         if (item[1] != 'Cộng') {
           const endRow = dataNew.length - 1;
           check = false;
@@ -596,8 +596,6 @@ export class AppComponent {
                   }
                 }
               } else {
-                console.log(dataNew[dataNew.length - 1]);
-
                 let total78 = dataNew[dataNew.length - 1].filter(
                   (item) => item === 7 || item === 8
                 ).length;
@@ -636,12 +634,25 @@ export class AppComponent {
             }
           }
         } else {
+          const data = await this.getEmployeesByGroupWithHeader(dataNew, teamName);
+          console.log(data);
+          
+          let count = 0;
+          for (const row of data) {
+            for (const value of row) {
+              if (value === 8 || value === 7) {
+                count++;
+              }
+            }
+          }
+          console.log(count);
+          
           dataNew.push([
             '',
             item[1],
             ...this.getR(endDay),
             ...this.getR(endDay),
-            item[endDay + 2],
+            count,
             '',
             item[endDay + 3],
             '',
@@ -677,7 +688,6 @@ export class AppComponent {
     });
 
     // Tạo một workbook mới
-    console.log(dataNew);
 
     dataNew.forEach((rowData: any[]) => {
       newWorksheet.addRow(rowData);
@@ -754,6 +764,36 @@ export class AppComponent {
     this.workbook2 = newWorkbook;
     console.log('done');
   }
+  getEmployeesByGroupWithHeader(data: string | any[], groupName: any) {
+  const result = [];
+
+  for (let i = 0; i < data.length; i++) {
+    const row = data[i];
+
+    if (Array.isArray(row) && row.length === 1 && row[0] === groupName) {
+      let j = i + 1;
+      while (j < data.length) {
+        const nextRow = data[j];
+
+        // Nếu là dòng chính (tên nhân viên), thì lấy dòng phụ (dòng kế tiếp)
+        if (Array.isArray(nextRow) && typeof nextRow[1] === 'string') {
+          const subRow = data[j + 1]; // dòng phụ
+          if (Array.isArray(subRow)) {
+            result.push(subRow);
+          }
+          j += 2; // bỏ qua 2 dòng
+        } else {
+          break; // kết thúc group
+        }
+      }
+
+      break; // chỉ lấy một group
+    }
+  }
+
+  return result;
+}
+
   // Sau khi tạo xong dataNew, tạo worksheet mới và cập nhật workbook:
   // Cập nhật merges nếu có:
   // ws['!merges'] = merges;
