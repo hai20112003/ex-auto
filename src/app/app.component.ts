@@ -382,9 +382,17 @@ export class AppComponent {
               if (typeof item[i] === 'string' || !item[i]) {
                 let time;
                 if (check) {
-                  const key =
+                  const key = item[i] == 'N' ? item[i] :
                     item[i - 2] == 'k3' || item[i - 2] == 'K3'
                       ? 'N'
+                      : !['k1', 'K1', 'k2', 'K2', 'k3', 'K3'].includes(
+                          item[i - 2]
+                        )
+                      ? item[i] == 'k1' || item[i] == 'K1'
+                        ? 'N'
+                        : item[i] == 'k2' || item[i] == 'K2'
+                        ? 'k1'
+                        : 'K2'
                       : item[i - 2];
                   time = this.mapFunc(key);
                 } else {
@@ -496,7 +504,9 @@ export class AppComponent {
               if (typeof item[i] === 'string' || !item[i]) {
                 let time = this.mapFuncCatDan(item[i]);
                 if (check) {
-                  const key = item[i - 2];
+                  const key = item[i] == 'N' ? item[i] : !['k1', 'K1', 'k2', 'K2', 'k3', 'K3'].includes(
+                    item[i - 2]
+                  ) ? item[i] == 'k1' || item[i] == 'K1' ? 'k2' : 'K1' : item[i - 2];
                   time = this.mapFuncCatDan(key);
                 } else {
                   time = this.mapFuncCatDan(item[i]);
@@ -869,7 +879,7 @@ export class AppComponent {
           totalNTC3 += Number(valueNTC3);
         }
 
-         if (typeof valueTC === 'number') {
+        if (typeof valueTC === 'number') {
           totalTC += valueTC;
         } else if (
           valueTC &&
