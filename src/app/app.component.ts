@@ -565,7 +565,7 @@ export class AppComponent {
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 // Tăng ca
-                dataNew[dataNew.length - 2].push(total78);
+                dataNew[dataNew.length - 2].push(total1);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
 
@@ -575,7 +575,7 @@ export class AppComponent {
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push(total1);
+                dataNew[dataNew.length - 2].push(item[i + 4]);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
