@@ -391,10 +391,10 @@ export class AppComponent {
                           item[i - 2]
                         )
                       ? (item[i] == 'k1' || item[i] == 'K1'
-                        ? 'N'
+                        ? 'K2'
                         : item[i] == 'k2' || item[i] == 'K2'
-                        ? 'k1'
-                        : item[i] == 'k3' || item[i] == 'K3' ? 'K2' : item[i])
+                        ? 'N'
+                        : item[i] == 'k3' || item[i] == 'K3' ? 'k1' : item[i])
                       : item[i - 2]));
                   time = this.mapFunc(key);
                 } else {
