@@ -17,6 +17,7 @@ export class AppComponent {
   selectedDayOff: string = 'saturday';
   workbook: XLSX.WorkBook | null = null;
   monthYear: string = '';
+  numberOfDaysInMonth: any;
   workbook2: any;
   onDayOffChange(event: Event): void {
     const selectedValue = (event.target as HTMLSelectElement).value;
@@ -46,6 +47,9 @@ export class AppComponent {
 
   onMonthChange(event: any) {
     this.monthYear = event.target.value;
+    const [year, month] = this.monthYear.split('-').map(Number);
+
+    this.numberOfDaysInMonth = new Date(year, month, 0).getDate();
     if (this.workbook) {
       this.updateWorkbook();
     }
@@ -437,9 +441,10 @@ export class AppComponent {
                 let total78 = dataNew[dataNew.length - 1].filter(
                   (item) => item === 7 || item === 8
                 ).length;
-                console.log(dataNew[dataNew.length - 2]);
-                const result = this.countNightShiftPairs(dataNew[dataNew.length - 2]);
-                dataNew[dataNew.length - 2].push(total78-result);
+                const result = this.countNightShiftPairs(
+                  dataNew[dataNew.length - 2]
+                );
+                dataNew[dataNew.length - 2].push(total78 - result);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push(result);
                 dataNew[dataNew.length - 2].push('');
@@ -452,7 +457,7 @@ export class AppComponent {
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 // Tăng ca\
-                                dataNew[dataNew.length - 2].push(item[i + 3]);
+                dataNew[dataNew.length - 2].push(item[i + 3]);
 
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
@@ -544,6 +549,9 @@ export class AppComponent {
                 let total78 = dataNew[dataNew.length - 1].filter(
                   (item) => item === 7 || item === 8
                 ).length;
+                let total1 = dataNew[dataNew.length - 1].filter(
+                  (item) => item === 1
+                ).length;
                 dataNew[dataNew.length - 2].push(total78);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push(item[i + 1]);
@@ -567,7 +575,7 @@ export class AppComponent {
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push(item[i + 4]);
+                dataNew[dataNew.length - 2].push(total1);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
@@ -672,32 +680,16 @@ export class AppComponent {
             }
           }
         } else {
-          const data = await this.getEmployeesByGroupWithHeader(
-            dataNew,
-            teamName
-          );
-          console.log(data);
-
-          let count = 0;
-          for (const row of data) {
-            for (const value of row) {
-              if (value === 8 || value === 7) {
-                count++;
-              }
-            }
-          }
-          console.log(count);
+          let count = this.getEmployeesByGroupWithHeader(dataNew, teamName);
 
           dataNew.push([
             '',
             item[1],
             ...this.getR(endDay),
             ...this.getR(endDay),
-            count,
+            count.totalNT,
             '',
-            item[endDay + 3],
-            '',
-            '',
+            count.totalNTC3,
             '',
             '',
             '',
@@ -705,7 +697,9 @@ export class AppComponent {
             '',
             '',
             '',
-            item[endDay + 5],
+            '',
+            '',
+            count.totalTC,
             '',
             '',
             '',
@@ -805,8 +799,10 @@ export class AppComponent {
     this.workbook2 = newWorkbook;
     console.log('done');
   }
-  getEmployeesByGroupWithHeader(data: string | any[], groupName: any) {
+  getEmployeesByGroupWithHeader(datatt: string | any[], groupName: any) {
+    const data = [...datatt];
     const result = [];
+    const resultdong2 = [];
 
     for (let i = 0; i < data.length; i++) {
       const row = data[i];
@@ -816,11 +812,15 @@ export class AppComponent {
         while (j < data.length) {
           const nextRow = data[j];
 
-          // Nếu là dòng chính (tên nhân viên), thì lấy dòng phụ (dòng kế tiếp)
           if (Array.isArray(nextRow) && typeof nextRow[1] === 'string') {
-            const subRow = data[j + 1]; // dòng phụ
+            const subRow = data[j]; // dòng phụ
+            const subRowr2 = data[j + 1]; // dòng phụ
+
             if (Array.isArray(subRow)) {
               result.push(subRow);
+            }
+            if (Array.isArray(subRowr2)) {
+              resultdong2.push(subRowr2);
             }
             j += 2; // bỏ qua 2 dòng
           } else {
@@ -831,8 +831,64 @@ export class AppComponent {
         break; // chỉ lấy một group
       }
     }
+    console.log(resultdong2);
 
-    return result;
+    const indexNT = 2 + this.numberOfDaysInMonth * 2;
+    const indexNTC3 = 4 + this.numberOfDaysInMonth * 2;
+    const indexTC = 14 + this.numberOfDaysInMonth * 2;
+    // const indexNT = 3 + this.numberOfDaysInMonth * 2;
+    console.log(result);
+    let totalNT = 0;
+    let totalNTC3 = 0;
+    let totalTC = 0;
+    for (const row of result) {
+      if (Array.isArray(row)) {
+        const value = row[indexNT];
+        const valueNTC3 = row[indexNTC3];
+        const valueTC = row[indexTC];
+
+        // Kiểm tra nếu là số thì mới cộng
+        if (typeof value === 'number') {
+          totalNT += value;
+        } else if (
+          value &&
+          typeof value === 'string' &&
+          value.trim() !== '' &&
+          !isNaN(Number(value))
+        ) {
+          totalNT += Number(value);
+        }
+        if (typeof valueNTC3 === 'number') {
+          totalNTC3 += valueNTC3;
+        } else if (
+          valueNTC3 &&
+          typeof valueNTC3 === 'string' &&
+          value.trim() !== '' &&
+          !isNaN(Number(valueNTC3))
+        ) {
+          totalNTC3 += Number(valueNTC3);
+        }
+
+         if (typeof valueTC === 'number') {
+          totalTC += valueTC;
+        } else if (
+          valueTC &&
+          typeof valueTC === 'string' &&
+          value.trim() !== '' &&
+          !isNaN(Number(valueTC))
+        ) {
+          totalTC += Number(valueTC);
+        }
+      }
+    }
+    console.log('totalNT:', totalNT);
+    console.log('totalNTC3:', totalNTC3);
+
+    return {
+      totalNT: totalNT,
+      totalNTC3: totalNTC3,
+      totalTC: totalTC,
+    };
   }
 
   // Sau khi tạo xong dataNew, tạo worksheet mới và cập nhật workbook:
