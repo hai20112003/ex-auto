@@ -439,7 +439,7 @@ export class AppComponent {
                 ).length;
                 console.log(dataNew[dataNew.length - 2]);
                 const result = this.countNightShiftPairs(dataNew[dataNew.length - 2]);
-                dataNew[dataNew.length - 2].push(total78);
+                dataNew[dataNew.length - 2].push(total78-result);
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push(result);
                 dataNew[dataNew.length - 2].push('');
