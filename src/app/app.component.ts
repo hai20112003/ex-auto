@@ -441,18 +441,19 @@ export class AppComponent {
                 const result = this.countNightShiftPairs(dataNew[dataNew.length - 2]);
                 dataNew[dataNew.length - 2].push(total78);
                 dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push(item[i + 1]);
-                dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push('');
-                dataNew[dataNew.length - 2].push('');
-                // Tăng ca
                 dataNew[dataNew.length - 2].push(result);
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                dataNew[dataNew.length - 2].push('');
+                // Tăng ca\
+                                dataNew[dataNew.length - 2].push(item[i + 3]);
+
                 dataNew[dataNew.length - 2].push('');
                 dataNew[dataNew.length - 2].push('');
 
